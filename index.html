@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caesars Fitness Club – Attendance & Payroll</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-faint: #a0a0a0;
+    --accent: #1a5c38;
+    --accent-light: #e8f5ed;
+    --accent-mid: #2d8653;
+    --blue: #1a3a6b;
+    --blue-light: #e8eef8;
+    --amber: #7a4f00;
+    --amber-light: #fdf5e0;
+    --red: #8b1a1a;
+    --red-light: #fdf0f0;
+    --purple: #5b1a8b;
+    --purple-light: #f3e8fd;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+  .header { background: var(--accent); color: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .header-left h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-left p { font-size: 12px; opacity: 0.75; margin-top: 1px; }
+  .main { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+  .month-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .month-bar label { font-weight: 600; font-size: 13px; color: var(--text-muted); }
+  .month-bar input[type=month] { font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; }
+  .month-bar input[type=month]:focus { border-color: var(--accent-mid); }
+  .month-bar .summary { font-size: 12px; color: var(--text-faint); }
+  .month-bar .summary strong { color: var(--accent); }
+  .tabs { display: flex; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .tab { flex: 1; padding: 10px 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--text-muted); border-bottom: 2px solid transparent; transition: all 0.15s; text-align: center; font-family: 'DM Sans', sans-serif; }
+  .tab:hover { background: var(--bg); color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-light); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .ptitle { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 10px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+  input[type=text], input[type=number], input[type=time] { font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.12s; }
+  input:focus { border-color: var(--accent-mid); }
+  input[type=number] { width: 90px; }
+  input[type=time] { width: 100px; }
+  select { font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; }
+  select:focus { border-color: var(--accent-mid); }
+  .abtn { font-size: 12px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.12s; }
+  .abtn:hover { background: var(--bg); }
+  .abtn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .abtn.primary:hover { background: var(--accent-mid); }
+  .abtn.danger { background: var(--red); color: white; border-color: var(--red); }
+  .abtn.edit { background: var(--blue); color: white; border-color: var(--blue); }
+  .abtn.secondary { background: var(--text-muted); color: white; border-color: var(--text-muted); }
+  .emp-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 0 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: center; }
+  .emp-row:last-child { border-bottom: none; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: var(--accent-light); color: var(--accent); flex-shrink: 0; }
+  .emp-info .emp-name { font-size: 14px; font-weight: 600; }
+  .emp-info .emp-detail { font-size: 12px; color: var(--text-muted); }
+  .emp-info .emp-detail strong { color: var(--accent); }
+  .emp-actions { display: flex; gap: 6px; }
+  .metric-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .mc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); text-align: center; }
+  .mc-val { font-size: 22px; font-weight: 600; }
+  .mc-label { font-size: 11px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .stat-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .stat-chip { padding: 4px 10px; border-radius: 20px; font-size: 11px; border: 1px solid var(--border); text-align: center; }
+  .stat-chip .chip-val { font-weight: 600; font-size: 13px; }
+  .stat-chip .chip-lbl { font-size: 10px; color: var(--text-muted); }
+  .tbl-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+  th { text-align: left; font-weight: 600; font-size: 11px; color: var(--text-muted); padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--bg); text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .t-input { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 6px; font-size: 12px; width: 76px; font-family: 'DM Sans', sans-serif; outline: none; }
+  .t-input:focus { border-color: var(--accent-mid); }
+  .sel-status { border-radius: var(--radius-sm); padding: 4px 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .weekly-chip { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; min-width: 110px; }
+  .weekly-chip .wk-name { font-weight: 600; margin-bottom: 2px; }
+  .weekly-chip .wk-detail { color: var(--text-faint); font-size: 11px; font-family: 'DM Mono', monospace; }
+  .weekly-chip .wk-pay { color: var(--accent); font-weight: 600; font-size: 13px; }
+  .export-summary { background: var(--accent-light); border: 1px solid var(--accent-mid); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .export-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(0,0,0,0.06); flex-wrap: wrap; gap: 4px; }
+  .export-row:last-child { border-bottom: none; }
+  .rules-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-top: 16px; font-size: 12px; color: var(--text-muted); box-shadow: var(--shadow); }
+  .rules-bar strong { color: var(--text); }
+  .print-btn { font-size: 12px; padding: 6px 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius-sm); background: rgba(255,255,255,0.15); color: white; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+  .print-btn:hover { background: rgba(255,255,255,0.25); }
+  .sync-status { font-size: 11px; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .sync-status.saving { color: #ffd966; }
+  .sync-status.saved { color: #a8dfc5; }
+  .sync-status.error { color: #ff9999; }
+  .sync-status.offline { color: rgba(255,255,255,0.5); }
+  .settings-btn { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 16px; cursor: pointer; padding: 4px; }
+  .settings-btn:hover { color: white; }
+  .setup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .setup-box { background: white; border-radius: var(--radius); padding: 24px; max-width: 500px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+  .setup-box h2 { font-size: 16px; margin-bottom: 8px; }
+  .setup-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+  .setup-box input { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+  .setup-box .btn-row { display: flex; gap: 8px; justify-content: flex-end; }
+  .setup-box button { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  .setup-box button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .setup-steps { font-size: 12px; color: var(--text-muted); background: var(--bg); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 14px; line-height: 1.7; }
+  .setup-steps b { color: var(--text); }
+  @media print {
+    .tabs, .month-bar, .abtn, .print-btn, .emp-actions { display: none !important; }
+    body { background: white; }
+    .panel { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+    .main { padding: 0; max-width: 100%; }
+    .header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .metric-cards { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .metric-cards { grid-template-columns: repeat(2, 1fr); }
+    .header { padding: 12px 14px; }
+    .header-left h1 { font-size: 15px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>Caesars Fitness Club — Attendance & Payroll</h1>
+    <p>Morning & evening shifts · Break deduction · Bonus hour · Late & overtime</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+    <span class="sync-status offline" id="syncStatus">Local only</span>
+    <button class="settings-btn" id="settingsBtn" title="Cloud sync settings">&#9881;</button>
+  </div>
+</div>
+
+<div class="setup-overlay" id="setupOverlay" style="display:none">
+  <div class="setup-box">
+    <h2>Cloud Sync Setup</h2>
+    <p>Connect to Google Sheets so your data saves automatically and works from any device.</p>
+    <div class="setup-steps">
+      <b>1.</b> Open <a href="https://sheets.google.com" target="_blank">Google Sheets</a> &rarr; create a blank sheet<br>
+      <b>2.</b> Go to <b>Extensions &rarr; Apps Script</b><br>
+      <b>3.</b> Delete any code, paste the script shown below, then <b>Save</b><br>
+      <b>4.</b> Click <b>Deploy &rarr; New deployment</b><br>
+      <b>5.</b> Type = <b>Web app</b>, Access = <b>Anyone</b>, click <b>Deploy</b><br>
+      <b>6.</b> Copy the <b>Web app URL</b> and paste below
+    </div>
+    <details style="margin-bottom:14px;">
+      <summary style="font-size:12px;cursor:pointer;color:var(--accent);font-weight:600;">Show Apps Script code to copy</summary>
+      <pre style="font-size:11px;background:var(--bg);padding:10px;border-radius:var(--radius-sm);margin-top:8px;overflow-x:auto;white-space:pre-wrap;font-family:'DM Mono',monospace;border:1px solid var(--border);">function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Data') || ss.insertSheet('Data');
+  var val = sheet.getRange('A1').getValue();
+  return ContentService
+    .createTextOutput(val || '{}')
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Data') || ss.insertSheet('Data');
+  sheet.getRange('A1').setValue(e.postData.contents);
+  return ContentService
+    .createTextOutput('ok')
+    .setMimeType(ContentService.MimeType.TEXT);
+}</pre>
+    </details>
+    <input type="text" id="scriptUrl" placeholder="Paste your Web app URL here...">
+    <div class="btn-row">
+      <button id="setupSkip">Use Offline</button>
+      <button class="primary" id="setupSave">Connect</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="root"></div>
+</div>
+<script>
+const {useState,useMemo,useEffect,useRef,useCallback}=React;
+const ce=React.createElement;
+const TABS=["Employees","Attendance","Payroll","Export"];
+const STORAGE_KEY='caesarsFitnessPayroll';
+const URL_KEY='caesarsFitnessPayroll_url';
+
+// Cloud sync helpers
+let cloudUrl=localStorage.getItem(URL_KEY)||'';
+let isSaving=false;
+let saveTimer=null;
+
+function setSyncStatus(state,msg){
+  const el=document.getElementById('syncStatus');
+  if(el){el.className='sync-status '+state;el.textContent=msg;}
+}
+
+function saveToCloud(data){
+  try{localStorage.setItem(STORAGE_KEY,data);}catch(e){}
+  if(!cloudUrl)return;
+  if(isSaving)return;
+  isSaving=true;
+  setSyncStatus('saving','Saving...');
+  fetch(cloudUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:data,mode:'no-cors'})
+    .then(()=>{setSyncStatus('saved','\u2713 Saved');isSaving=false;})
+    .catch(()=>{setSyncStatus('error','\u26A0 Save error');isSaving=false;});
+}
+
+function loadFromCloud(cb){
+  if(!cloudUrl){
+    const s=localStorage.getItem(STORAGE_KEY);
+    cb(s?JSON.parse(s):null);
+    return;
+  }
+  setSyncStatus('saving','Loading...');
+  fetch(cloudUrl).then(r=>r.json()).then(d=>{
+    if(d&&d.employees){
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
+      setSyncStatus('saved','\u2713 Synced');
+      cb(d);
+    } else {
+      const s=localStorage.getItem(STORAGE_KEY);
+      setSyncStatus('saved','\u2713 Connected');
+      cb(s?JSON.parse(s):null);
+    }
+  }).catch(()=>{
+    const s=localStorage.getItem(STORAGE_KEY);
+    setSyncStatus('error','\u26A0 Load error');
+    cb(s?JSON.parse(s):null);
+  });
+}
+
+const defaultEmployees=[
+  {id:1,name:"Alice Johnson",rate:12,morningStart:"08:00",eveningStart:"16:00",dept:"Fitness"},
+  {id:2,name:"Bob Smith",rate:15,morningStart:"07:00",eveningStart:"15:00",dept:"Front Desk"},
+];
+function timeToMins(t){if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m;}
+function calcPay(emp,record){
+  const empty={hoursWorked:0,billableHrs:0,lateMins:0,lateDeduct:0,breakMins:0,breakDeduct:0,bonusHour:false,overtimeHrs:0,gross:0,morningHrs:0,eveningHrs:0};
+  if(record.status==="Absent"||record.status==="Holiday")return{...empty,holiday:record.status==="Holiday"};
+  const mStart=timeToMins(emp.morningStart),eStart=timeToMins(emp.eveningStart);
+  let morningHrs=0,morningLateMins=0;
+  if(record.mIn&&record.mOut){const inM=timeToMins(record.mIn),outM=timeToMins(record.mOut);morningHrs=Math.max(0,outM-inM)/60;morningLateMins=Math.max(0,inM-mStart);}
+  let eveningHrs=0,eveningLateMins=0;
+  if(record.eIn&&record.eOut){const inE=timeToMins(record.eIn),outE=timeToMins(record.eOut);eveningHrs=Math.max(0,outE-inE)/60;eveningLateMins=Math.max(0,inE-eStart);}
+  let breakMins=0;
+  if(record.bStart&&record.bEnd){const bs=timeToMins(record.bStart),be=timeToMins(record.bEnd);breakMins=Math.max(0,be-bs);}
+  const breakDeduct=breakMins/60;
+  const rawHrs=morningHrs+eveningHrs;
+  const billableHrs=Math.max(0,rawHrs-breakDeduct);
+  const totalLateMins=morningLateMins+eveningLateMins;
+  const lateDeduct=totalLateMins/60;
+  const bonusHour=billableHrs>=7;
+  const payableHrs=bonusHour?Math.max(8,billableHrs):billableHrs;
+  const overtimeHrs=Math.max(0,billableHrs-8);
+  const gross=Math.max(0,(payableHrs-lateDeduct)*emp.rate);
+  return{hoursWorked:rawHrs,billableHrs,morningHrs,eveningHrs,lateMins:totalLateMins,lateDeduct,breakMins,breakDeduct,bonusHour,overtimeHrs,gross};
+}
+const STATUS_COLORS={Present:"#22c55e",Absent:"#ef4444",Holiday:"#f59e0b"};
+
+function App(){
+  const[tab,setTab]=useState("Employees");
+  const[employees,setEmployees]=useState(defaultEmployees);
+  const[attendance,setAttendance]=useState({});
+  const[newEmp,setNewEmp]=useState({name:"",rate:"",morningStart:"08:00",eveningStart:"16:00",dept:""});
+  const[editEmp,setEditEmp]=useState(null);
+  const[selectedMonth,setSelectedMonth]=useState(()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;});
+  const[filterEmp,setFilterEmp]=useState("all");
+  const[expandedEmp,setExpandedEmp]=useState(null);
+  const[exportMsg,setExportMsg]=useState("");
+  const[loaded,setLoaded]=useState(false);
+
+  // Load data on mount
+  useEffect(()=>{
+    loadFromCloud((d)=>{
+      if(d){
+        if(d.employees)setEmployees(d.employees);
+        if(d.attendance)setAttendance(d.attendance);
+      }
+      setLoaded(true);
+      if(!cloudUrl&&!localStorage.getItem(STORAGE_KEY)){
+        setTimeout(()=>{document.getElementById('setupOverlay').style.display='flex';},500);
+      }
+    });
+    // Setup overlay handlers
+    document.getElementById('settingsBtn').addEventListener('click',()=>{
+      document.getElementById('setupOverlay').style.display='flex';
+      document.getElementById('scriptUrl').value=cloudUrl;
+    });
+    document.getElementById('setupSkip').addEventListener('click',()=>{
+      document.getElementById('setupOverlay').style.display='none';
+      setSyncStatus('offline','Local only');
+    });
+    document.getElementById('setupSave').addEventListener('click',()=>{
+      const url=document.getElementById('scriptUrl').value.trim();
+      if(!url){alert('Please paste the Web app URL');return;}
+      cloudUrl=url;
+      localStorage.setItem(URL_KEY,url);
+      document.getElementById('setupOverlay').style.display='none';
+      loadFromCloud((d)=>{
+        if(d){
+          if(d.employees)setEmployees(d.employees);
+          if(d.attendance)setAttendance(d.attendance);
+        }
+      });
+    });
+  },[]);
+
+  // Auto-save whenever employees or attendance change
+  useEffect(()=>{
+    if(!loaded)return;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{
+      const data=JSON.stringify({employees,attendance});
+      saveToCloud(data);
+    },1000);
+  },[employees,attendance,loaded]);
+
+  const daysInMonth=useMemo(()=>{
+    const[y,m]=selectedMonth.split("-").map(Number);
+    const total=new Date(y,m,0).getDate();
+    return Array.from({length:total},(_,i)=>`${selectedMonth}-${String(i+1).padStart(2,"0")}`);
+  },[selectedMonth]);
+
+  const getRecord=(empId,date)=>attendance[`${empId}_${date}`]||{status:"Present",mIn:"",mOut:"",eIn:"",eOut:"",bStart:"",bEnd:""};
+  const setRecord=(empId,date,field,value)=>{
+    const key=`${empId}_${date}`;
+    setAttendance(prev=>({...prev,[key]:{...getRecord(empId,date),[field]:value}}));
+  };
+
+  const empPayroll=useMemo(()=>employees.map(emp=>{
+    let totalGross=0,totalHours=0,totalBillable=0,totalBreakMins=0,presentDays=0,absentDays=0,holidayDays=0,lateDays=0;
+    const daily=daysInMonth.map(date=>{
+      const rec=getRecord(emp.id,date);
+      const calc=calcPay(emp,rec);
+      totalGross+=calc.gross;totalHours+=calc.hoursWorked;
+      totalBillable+=calc.billableHrs;totalBreakMins+=calc.breakMins;
+      if(rec.status==="Absent")absentDays++;
+      else if(rec.status==="Holiday")holidayDays++;
+      else{presentDays++;if(calc.lateMins>0)lateDays++;}
+      return{date,...rec,...calc};
+    });
+    return{emp,daily,totalGross,totalHours,totalBillable,totalBreakMins,presentDays,absentDays,holidayDays,lateDays};
+  }),[employees,attendance,daysInMonth]);
+
+  const totalPayroll=empPayroll.reduce((s,e)=>s+e.totalGross,0);
+
+  function addEmployee(){
+    if(!newEmp.name||!newEmp.rate)return;
+    setEmployees(prev=>[...prev,{...newEmp,id:Date.now(),rate:parseFloat(newEmp.rate)}]);
+    setNewEmp({name:"",rate:"",morningStart:"08:00",eveningStart:"16:00",dept:""});
+  }
+  function saveEdit(){setEmployees(prev=>prev.map(e=>e.id===editEmp.id?{...editEmp,rate:parseFloat(editEmp.rate)}:e));setEditEmp(null);}
+  function removeEmployee(id){setEmployees(prev=>prev.filter(e=>e.id!==id));}
+
+  function exportCSV(){
+    const rows=[["Employee","Dept","Date","Day","Status","Morning In","Morning Out","Evening In","Evening Out","Break Start","Break End","Break (mins)","Raw Hrs","Billable Hrs","Late (mins)","Bonus Hour","Overtime Hrs","Gross Pay"]];
+    empPayroll.forEach(({emp,daily})=>{
+      daily.forEach(d=>{
+        const day=new Date(d.date+"T00:00:00").toLocaleDateString("en",{weekday:"short"});
+        rows.push([emp.name,emp.dept,d.date,day,d.status,d.mIn||"-",d.mOut||"-",d.eIn||"-",d.eOut||"-",d.bStart||"-",d.bEnd||"-",d.breakMins||0,(d.hoursWorked||0).toFixed(2),(d.billableHrs||0).toFixed(2),d.lateMins||0,d.bonusHour?"Yes":"No",(d.overtimeHrs||0).toFixed(2),"$"+(d.gross||0).toFixed(2)]);
+      });
+    });
+    const csv=rows.map(r=>r.join(",")).join("\n");
+    const blob=new Blob([csv],{type:"text/csv"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=`payroll_${selectedMonth}.csv`;a.click();
+    setExportMsg("Exported!");setTimeout(()=>setExportMsg(""),3000);
+  }
+
+  return ce("div",null,
+    // Month bar
+    ce("div",{className:"month-bar"},
+      ce("label",null,"Month:"),
+      ce("input",{type:"month",value:selectedMonth,onChange:e=>setSelectedMonth(e.target.value)}),
+      ce("span",{className:"summary"},`${daysInMonth.length} days · ${employees.length} staff · Payroll: `,ce("strong",null,"$"+totalPayroll.toFixed(2)))
+    ),
+    // Tabs
+    ce("div",{className:"tabs"},TABS.map(t=>ce("button",{key:t,className:"tab"+(tab===t?" active":""),onClick:()=>setTab(t)},t))),
+
+    // === EMPLOYEES TAB ===
+    tab==="Employees"&&ce("div",null,
+      ce("div",{className:"panel"},
+        ce("div",{className:"ptitle"},"Add New Employee"),
+        ce("div",{className:"form-grid"},
+          ce("div",{className:"field"},ce("label",null,"Full Name"),ce("input",{type:"text",placeholder:"Name",value:newEmp.name,onChange:e=>setNewEmp({...newEmp,name:e.target.value}),style:{width:"100%"}})),
+          ce("div",{className:"field"},ce("label",null,"Department"),ce("input",{type:"text",placeholder:"e.g. Fitness",value:newEmp.dept,onChange:e=>setNewEmp({...newEmp,dept:e.target.value}),style:{width:"100%"}})),
+          ce("div",{className:"field"},ce("label",null,"Hourly Rate ($)"),ce("input",{type:"number",placeholder:"0.00",value:newEmp.rate,onChange:e=>setNewEmp({...newEmp,rate:e.target.value})})),
+          ce("div",{className:"field"},ce("label",null,"Morning Start"),ce("input",{type:"time",value:newEmp.morningStart,onChange:e=>setNewEmp({...newEmp,morningStart:e.target.value})})),
+          ce("div",{className:"field"},ce("label",null,"Evening Start"),ce("input",{type:"time",value:newEmp.eveningStart,onChange:e=>setNewEmp({...newEmp,eveningStart:e.target.value})}))
+        ),
+        ce("button",{className:"abtn primary",onClick:addEmployee},"Add Employee")
+      ),
+      ce("div",{className:"panel"},
+        employees.map(emp=>ce("div",{key:emp.id,className:"emp-row"},
+          ce("div",{className:"avatar"},emp.name.split(" ").map(n=>n[0]).join("").slice(0,2)),
+          editEmp&&editEmp.id===emp.id?
+            ce("div",{style:{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end",gridColumn:"2 / -1"}},
+              ce("div",{className:"field"},ce("label",null,"Name"),ce("input",{type:"text",value:editEmp.name,onChange:e=>setEditEmp({...editEmp,name:e.target.value}),style:{width:130}})),
+              ce("div",{className:"field"},ce("label",null,"Dept"),ce("input",{type:"text",value:editEmp.dept,onChange:e=>setEditEmp({...editEmp,dept:e.target.value}),style:{width:100}})),
+              ce("div",{className:"field"},ce("label",null,"Rate $"),ce("input",{type:"number",value:editEmp.rate,onChange:e=>setEditEmp({...editEmp,rate:e.target.value})})),
+              ce("div",{className:"field"},ce("label",null,"Morning"),ce("input",{type:"time",value:editEmp.morningStart,onChange:e=>setEditEmp({...editEmp,morningStart:e.target.value})})),
+              ce("div",{className:"field"},ce("label",null,"Evening"),ce("input",{type:"time",value:editEmp.eveningStart,onChange:e=>setEditEmp({...editEmp,eveningStart:e.target.value})})),
+              ce("button",{className:"abtn primary",onClick:saveEdit},"Save"),
+              ce("button",{className:"abtn secondary",onClick:()=>setEditEmp(null)},"Cancel")
+            ):
+            ce("div",{className:"emp-info"},
+              ce("div",{className:"emp-name"},emp.name),
+              ce("div",{className:"emp-detail"},`${emp.dept} · `,ce("strong",null,"$"+emp.rate+"/hr"),` · ${emp.morningStart} – ${emp.eveningStart}`)
+            ),
+          !(editEmp&&editEmp.id===emp.id)&&ce("div",{className:"emp-actions"},
+            ce("button",{className:"abtn edit",onClick:()=>setEditEmp({...emp})},"Edit"),
+            ce("button",{className:"abtn danger",onClick:()=>removeEmployee(emp.id)},"Remove")
+          )
+        )),
+        !employees.length&&ce("div",{style:{color:"var(--text-faint)",textAlign:"center",padding:"2rem"}},"No employees yet.")
+      )
+    ),
+
+    // === ATTENDANCE TAB ===
+    tab==="Attendance"&&ce("div",null,
+      ce("div",{style:{marginBottom:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}},
+        ce("label",{style:{fontSize:12,fontWeight:600,color:"var(--text-muted)"}},"Filter:"),
+        ce("select",{value:filterEmp,onChange:e=>setFilterEmp(e.target.value)},
+          ce("option",{value:"all"},"All Employees"),
+          employees.map(e=>ce("option",{key:e.id,value:e.id},e.name))
+        )
+      ),
+      employees.filter(e=>filterEmp==="all"||e.id===parseInt(filterEmp)).map(emp=>
+        ce("div",{key:emp.id,className:"panel"},
+          ce("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10,flexWrap:"wrap",gap:6}},
+            ce("div",null,
+              ce("span",{style:{fontWeight:600,fontSize:14}},emp.name),
+              ce("span",{style:{fontWeight:400,color:"var(--text-muted)",fontSize:12,marginLeft:8}},`${emp.morningStart}–${emp.eveningStart} · $${emp.rate}/hr`)
+            ),
+            ce("button",{className:"abtn"+(expandedEmp===emp.id?" secondary":""),onClick:()=>setExpandedEmp(expandedEmp===emp.id?null:emp.id)},expandedEmp===emp.id?"Collapse":"Expand")
+          ),
+          expandedEmp===emp.id&&ce("div",{className:"tbl-wrap"},
+            ce("table",{style:{minWidth:900}},
+              ce("thead",null,
+                ce("tr",null,
+                  ce("th",{rowSpan:2},"Date"),
+                  ce("th",{rowSpan:2},"Day"),
+                  ce("th",{rowSpan:2},"Status"),
+                  ce("th",{colSpan:2,style:{textAlign:"center",background:"#fdf5e0"}},"Morning"),
+                  ce("th",{colSpan:2,style:{textAlign:"center",background:"var(--blue-light)"}},"Evening"),
+                  ce("th",{colSpan:2,style:{textAlign:"center",background:"var(--accent-light)"}},"Break"),
+                  ce("th",{rowSpan:2},"Raw"),
+                  ce("th",{rowSpan:2},"Break"),
+                  ce("th",{rowSpan:2},"Billable"),
+                  ce("th",{rowSpan:2},"Late"),
+                  ce("th",{rowSpan:2},"Bonus"),
+                  ce("th",{rowSpan:2},"Gross")
+                ),
+                ce("tr",null,
+                  ce("th",{style:{background:"#fdf5e0"}},"In"),ce("th",{style:{background:"#fdf5e0"}},"Out"),
+                  ce("th",{style:{background:"var(--blue-light)"}},"In"),ce("th",{style:{background:"var(--blue-light)"}},"Out"),
+                  ce("th",{style:{background:"var(--accent-light)"}},"Start"),ce("th",{style:{background:"var(--accent-light)"}},"End")
+                )
+              ),
+              ce("tbody",null,
+                daysInMonth.map(date=>{
+                  const rec=getRecord(emp.id,date);
+                  const calc=calcPay(emp,rec);
+                  const dayName=new Date(date+"T00:00:00").toLocaleDateString("en",{weekday:"short"});
+                  const isWeekend=["Sat","Sun"].includes(dayName);
+                  const isPresent=rec.status==="Present";
+                  return ce("tr",{key:date,style:{background:isWeekend?"var(--bg)":"var(--surface)"}},
+                    ce("td",null,ce("strong",null,date.slice(8))),
+                    ce("td",null,ce("span",{style:{color:isWeekend?"var(--amber)":"var(--text)",fontWeight:isWeekend?600:400}},dayName)),
+                    ce("td",null,
+                      ce("select",{className:"sel-status",style:{border:`1.5px solid ${STATUS_COLORS[rec.status]}44`,background:STATUS_COLORS[rec.status]+"18",color:STATUS_COLORS[rec.status]},value:rec.status,onChange:e=>setRecord(emp.id,date,"status",e.target.value)},
+                        ce("option",null,"Present"),ce("option",null,"Absent"),ce("option",null,"Holiday")
+                      )
+                    ),
+                    ce("td",{style:{background:"#fffbf5"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.mIn||"",onChange:e=>setRecord(emp.id,date,"mIn",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",{style:{background:"#fffbf5"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.mOut||"",onChange:e=>setRecord(emp.id,date,"mOut",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",{style:{background:"#eef3fb"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.eIn||"",onChange:e=>setRecord(emp.id,date,"eIn",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",{style:{background:"#eef3fb"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.eOut||"",onChange:e=>setRecord(emp.id,date,"eOut",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",{style:{background:"#edf8ef"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.bStart||"",onChange:e=>setRecord(emp.id,date,"bStart",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",{style:{background:"#edf8ef"}},isPresent?ce("input",{type:"time",className:"t-input",value:rec.bEnd||"",onChange:e=>setRecord(emp.id,date,"bEnd",e.target.value)}):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",null,calc.hoursWorked>0?ce("span",{style:{color:"var(--text-muted)"}},calc.hoursWorked.toFixed(2)+"h"):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",null,calc.breakMins>0?ce("span",{style:{color:"var(--red)",fontWeight:600}},"-"+calc.breakMins+"m"):ce("span",{style:{color:"var(--text-faint)",fontSize:11}},"—")),
+                    ce("td",null,calc.billableHrs>0?ce("strong",{style:{color:"var(--text)"}},calc.billableHrs.toFixed(2)+"h"):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",null,calc.lateMins>0?ce("span",{style:{color:"var(--red)",fontWeight:600}},calc.lateMins+"m"):ce("span",{style:{color:"#22c55e",fontSize:11}},"OK")),
+                    ce("td",null,calc.bonusHour?ce("span",{style:{color:"#22c55e",fontWeight:600}},"+1h"):ce("span",{style:{color:"var(--text-faint)"}},"—")),
+                    ce("td",null,ce("strong",{style:{color:calc.gross>0?"var(--accent)":"var(--text-faint)"}},calc.gross>0?"$"+calc.gross.toFixed(2):"—"))
+                  );
+                })
+              )
+            )
+          ),
+          expandedEmp!==emp.id&&(()=>{
+            const ep=empPayroll.find(e=>e.emp.id===emp.id);
+            return ep?ce("div",{className:"stat-chips"},
+              [["Present",ep.presentDays,"#22c55e"],["Absent",ep.absentDays,"#ef4444"],["Holiday",ep.holidayDays,"#f59e0b"],["Late",ep.lateDays,"var(--amber)"],["Break",ep.totalBreakMins+"m","var(--red)"],["Billable",ep.totalBillable.toFixed(1)+"h","var(--blue)"],["Gross","$"+ep.totalGross.toFixed(2),"var(--accent)"]].map(([l,v,c])=>
+                ce("div",{key:l,className:"stat-chip",style:{borderColor:c+"44",background:c+"11"}},
+                  ce("div",{className:"chip-val",style:{color:c}},v),
+                  ce("div",{className:"chip-lbl"},l)
+                )
+              )
+            ):null;
+          })()
+        )
+      )
+    ),
+
+    // === PAYROLL TAB ===
+    tab==="Payroll"&&ce("div",null,
+      ce("div",{className:"metric-cards"},
+        [["Total Payroll","$"+totalPayroll.toFixed(2),"var(--accent)"],["Employees",employees.length,"var(--blue)"],
+         ["Present Days",empPayroll.reduce((s,e)=>s+e.presentDays,0),"#22c55e"],
+         ["Absent Days",empPayroll.reduce((s,e)=>s+e.absentDays,0),"var(--red)"],
+         ["Break Total",empPayroll.reduce((s,e)=>s+e.totalBreakMins,0)+"m","var(--amber)"],
+         ["Billable Hrs",empPayroll.reduce((s,e)=>s+e.totalBillable,0).toFixed(1)+"h","var(--purple)"]
+        ].map(([l,v,c])=>ce("div",{key:l,className:"mc"},
+          ce("div",{className:"mc-val",style:{color:c}},v),
+          ce("div",{className:"mc-label"},l)
+        ))
+      ),
+      empPayroll.map(({emp,daily,totalGross,totalBillable,totalBreakMins,presentDays,absentDays,holidayDays,lateDays})=>{
+        const weeklyMap={};
+        daily.forEach(d=>{
+          const wk=`Week ${Math.ceil(parseInt(d.date.slice(8))/7)}`;
+          if(!weeklyMap[wk])weeklyMap[wk]={hrs:0,billable:0,pay:0,breakMins:0};
+          weeklyMap[wk].hrs+=d.hoursWorked||0;weeklyMap[wk].billable+=d.billableHrs||0;
+          weeklyMap[wk].pay+=d.gross||0;weeklyMap[wk].breakMins+=d.breakMins||0;
+        });
+        return ce("div",{key:emp.id,className:"panel"},
+          ce("div",{style:{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8,marginBottom:12}},
+            ce("div",null,
+              ce("div",{style:{fontWeight:600,fontSize:14}},emp.name),
+              ce("div",{style:{fontSize:12,color:"var(--text-muted)"}},`${emp.dept} · $${emp.rate}/hr · ${emp.morningStart}–${emp.eveningStart}`)
+            ),
+            ce("div",{style:{textAlign:"right"}},
+              ce("div",{style:{fontSize:22,fontWeight:600,color:"var(--accent)"}},"$"+totalGross.toFixed(2)),
+              ce("div",{style:{fontSize:11,color:"var(--text-faint)"}},"Monthly Gross")
+            )
+          ),
+          ce("div",{className:"stat-chips",style:{marginBottom:12}},
+            [["Present",presentDays,"#22c55e"],["Absent",absentDays,"#ef4444"],["Holiday",holidayDays,"#f59e0b"],["Late",lateDays,"var(--amber)"],["Break",totalBreakMins+"m","var(--red)"],["Billable",totalBillable.toFixed(1)+"h","var(--blue)"]].map(([l,v,c])=>
+              ce("div",{key:l,className:"stat-chip",style:{borderColor:c+"44",background:c+"11"}},
+                ce("div",{className:"chip-val",style:{color:c}},v),
+                ce("div",{className:"chip-lbl"},l)
+              )
+            )
+          ),
+          ce("div",{style:{fontWeight:600,fontSize:12,color:"var(--text-muted)",marginBottom:6}},"Weekly Breakdown"),
+          ce("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+            Object.entries(weeklyMap).map(([wk,{hrs,billable,pay,breakMins}])=>
+              ce("div",{key:wk,className:"weekly-chip"},
+                ce("div",{className:"wk-name"},wk),
+                ce("div",{className:"wk-detail"},"Raw: "+hrs.toFixed(1)+"h"),
+                breakMins>0&&ce("div",{className:"wk-detail",style:{color:"var(--red)"}},"Break: -"+breakMins+"m"),
+                ce("div",{className:"wk-detail"},"Billable: "+billable.toFixed(1)+"h"),
+                ce("div",{className:"wk-pay"},"$"+pay.toFixed(2))
+              )
+            )
+          )
+        );
+      })
+    ),
+
+    // === EXPORT TAB ===
+    tab==="Export"&&ce("div",{className:"panel"},
+      ce("div",{className:"ptitle"},"Export Payroll Report"),
+      ce("p",{style:{color:"var(--text-muted)",fontSize:13,marginBottom:16}},"Download full monthly data as CSV — open in Excel or Google Sheets."),
+      ce("div",{className:"export-summary"},
+        ce("div",{style:{fontWeight:600,color:"var(--accent)",marginBottom:8,fontSize:13}},"Summary — "+selectedMonth),
+        empPayroll.map(({emp,totalGross,presentDays,totalBillable,totalBreakMins})=>
+          ce("div",{key:emp.id,className:"export-row"},
+            ce("span",{style:{fontWeight:600}},emp.name),
+            ce("span",{style:{color:"var(--text-faint)",fontFamily:"'DM Mono',monospace",fontSize:12}},`${presentDays}d · ${totalBillable.toFixed(1)}h · ${totalBreakMins}m break`),
+            ce("span",{style:{fontWeight:600,color:"var(--accent)"}},"$"+totalGross.toFixed(2))
+          )
+        ),
+        ce("div",{className:"export-row",style:{fontWeight:700,paddingTop:8,marginTop:4,borderTop:"1.5px solid var(--accent-mid)"}},
+          ce("span",null,"Total"),ce("span",{style:{color:"var(--accent)"}},"$"+totalPayroll.toFixed(2))
+        )
+      ),
+      ce("button",{className:"abtn primary",style:{padding:"8px 20px",fontSize:13},onClick:exportCSV},"Download CSV — "+selectedMonth),
+      exportMsg&&ce("div",{style:{marginTop:10,color:"#22c55e",fontWeight:600,fontSize:13}},exportMsg)
+    ),
+
+    // Rules bar
+    ce("div",{className:"rules-bar"},
+      ce("strong",null,"Pay Rules: "),
+      "Break always deducted (unpaid) · Billable = raw hrs − break · Work 7+ billable hrs = paid for 8 (bonus) · Late deducted proportionally · Overtime beyond 8 billable hrs at same rate · Holidays & absents = no pay"
+    )
+  );
+}
+
+ReactDOM.render(ce(App),document.getElementById("root"));
+</script>
+</body>
+</html>
